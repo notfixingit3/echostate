@@ -34,7 +34,7 @@ services:
       retries: 5
 
   neo4j:
-    image: neo4j:5
+    image: neo4j:2026.10.2
     container_name: echostate-neo4j
     restart: unless-stopped
     environment:
