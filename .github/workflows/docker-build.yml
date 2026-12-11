@@ -64,7 +64,7 @@ jobs:
 
       # Cross-compile on the native runner — Go builds under QEMU arm64 are slow.
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: '1.26'
           cache-dependency-path: go.sum
