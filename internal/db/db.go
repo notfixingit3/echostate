@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -25,6 +26,8 @@ func Connect(databaseURL string) (*DB, error) {
 
 	config.MaxConns = 10
 	config.MinConns = 2
+
+	config.ConnConfig.Tracer = otelpgx.NewTracer()
 
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
@@ -303,6 +306,9 @@ func Migrate(db *DB) error {
 		ALTER TABLE users ADD COLUMN IF NOT EXISTS timezone TEXT NOT NULL DEFAULT 'UTC';
 		ALTER TABLE users ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT 'system';
 		ALTER TABLE enrollment_sessions ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'initial';
+
+		ALTER TABLE scan_jobs ADD COLUMN IF NOT EXISTS traceparent VARCHAR(55);
+		ALTER TABLE reports ADD COLUMN IF NOT EXISTS traceparent VARCHAR(55);
 
 		CREATE TABLE IF NOT EXISTS audit_events (
 			id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
