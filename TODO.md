@@ -4,6 +4,11 @@ Items are grouped by **difficulty** (engineering effort). Within each tier, lowe
 
 ---
 
+## Dependency refresh
+
+- [ ] neo4j 5 to 2026.x (Dependabot #14) is a major database upgrade and is deferred; plan it with a tested data migration and a backup first.
+- [ ] Frontend npm run lint reports pre-existing errors (react-hooks/set-state-in-effect and others); CI does not run it. Triage separately.
+
 ## Easy ✓
 
 | # | Item | Status | Notes |
