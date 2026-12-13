@@ -247,11 +247,13 @@ Rescanning a target uses the same endpoint — there is no separate rescan API.
 
 ### Requirements
 
-- Go 1.26+
-- Node.js 24+ (frontend)
+- Go 1.26.1+ (CI reads the version from `go.mod`)
+- Node.js 24+ (frontend). CI and the frontend Docker build use Node.js 25.
 - PostgreSQL 16+
 - browserless/chrome or another CDP WebSocket endpoint
 - Neo4j 5+ (optional; included in Compose)
+
+The backend Docker image runs on Alpine 3.25.
 
 ### Backend
 

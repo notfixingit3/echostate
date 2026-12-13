@@ -4,12 +4,15 @@ Next.js App Router frontend for EchoState. Static export served by nginx in Dock
 
 ## Stack
 
-- Next.js 16 (App Router, static export)
+- Next.js 16 (App Router, static export) with React and React DOM 19.3.1
+- Recharts 3.11.3
 - shadcn/ui (base-nova)
 - Tailwind CSS 4
 - Playwright for E2E tests
 
 ## Development
+
+Use Node.js 25 to match CI and the Docker builder. The minimum supported version is 24.
 
 ```bash
 npm install

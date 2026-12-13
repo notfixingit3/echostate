@@ -16,6 +16,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Health and readiness endpoints** — `GET /health` (liveness, no dependency checks) and `GET /ready` (readiness, requires Postgres, optional Neo4j/browserless).
 - **Docker Compose observability overlay** (`docker-compose.observability.yml`) — adds Prometheus (port 9091) and Jaeger all-in-one (UI on 16686, OTLP gRPC on 4317) for local development.
 
+### Changed
+
+- Updated WebAuthn to 0.18.2, OpenTelemetry Trace to 1.48.0 and OTLP protobuf definitions to 1.11.1, with the transitive Go module updates they require (OpenTelemetry otel 1.48 and sdk 1.46, gRPC 1.84, x/crypto, x/net and others) and a refreshed go.sum.
+- Updated React and React DOM to 19.3.1, their TypeScript definitions to 19.3.0 and Recharts to 3.11.3.
+- Switched the backend runtime to Alpine 3.25 and frontend builds to Node.js 25. CI reads the Go version from `go.mod` and the Docker builder uses Go 1.26.1.
+- Updated GitHub Actions for checkout, Go setup, Node.js setup and Docker build/push to v7, and Buildx setup to v4.
+
 ## [0.0.2-dev.0] - 2026-06-19
 
 Development kickoff for the 0.0.2 cycle (post-stable 0.0.1).
