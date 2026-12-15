@@ -6,7 +6,7 @@ Items are grouped by **difficulty** (engineering effort). Within each tier, lowe
 
 ## Dependency refresh
 
-- [ ] neo4j 5 to 2026.x (Dependabot #14) is a major database upgrade and is deferred; plan it with a tested data migration and a backup first.
+- [x] neo4j 5 to 2026.x (supersedes Dependabot #14) — pinned `neo4j:2026.11.0` with a tested, idempotent backup + migration script (`scripts/neo4j-upgrade.sh`, via 5.26 LTS when needed) and container test (`scripts/test-neo4j-upgrade.sh`). See `DEPLOY.md` § Neo4j 5 to 2026.x upgrade.
 - [ ] Frontend npm run lint reports pre-existing errors (react-hooks/set-state-in-effect and others); CI does not run it. Triage separately.
 
 ## Easy ✓

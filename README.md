@@ -251,7 +251,7 @@ Rescanning a target uses the same endpoint — there is no separate rescan API.
 - Node.js 24+ (frontend). CI and the frontend Docker build use Node.js 25.
 - PostgreSQL 16+
 - browserless/chrome or another CDP WebSocket endpoint
-- Neo4j 5+ (optional; included in Compose)
+- Neo4j 2026.x (`neo4j:2026.11.0` in Compose; existing `neo4j:5` volumes must be migrated with `./scripts/neo4j-upgrade.sh` — see [DEPLOY.md](DEPLOY.md#neo4j-5-to-2026x-upgrade))
 
 The backend Docker image runs on Alpine 3.25.
 

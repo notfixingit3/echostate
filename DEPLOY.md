@@ -110,7 +110,7 @@ Restore via `POST /api/import` (admin) from **Admin → Data** or the API. See `
 
 ### Neo4j
 
-If graph views matter, back up the `neo4j_data` volume or plan to rebuild the graph from snapshots after restore (`rebuild_graph` on import).
+If graph views matter, back up the `neo4j_data` volume before every upgrade (`./scripts/neo4j-upgrade.sh` does this automatically), or plan to rebuild the graph from PostgreSQL snapshots after restore (`rebuild_graph` on import, **Admin → Data → Import → Rebuild Neo4j graph after import**).
 
 ---
 
@@ -122,6 +122,81 @@ If graph views matter, back up the `neo4j_data` volume or plan to rebuild the gr
 4. Smoke-test: `/health`, sign-in, one scan, one report download.
 
 Test the upgrade path in staging before production (`beta.N` → `beta.N+1` or `1.0.0`).
+
+### Neo4j 5 to 2026.x upgrade
+
+EchoState pins Neo4j Community Edition to **`neo4j:2026.11.0`** (multi-arch digest `sha256:c105b85158dc45022ad53f976d59feb00502d128292f1b75fe61aaa13b4847a2`, released 2026-12-10). Earlier Compose files used the floating `neo4j:5` tag. **Do not run `docker compose up -d neo4j` on an existing `neo4j_data` volume without upgrading first** — Neo4j does not support downgrades once a newer server has opened the store.
+
+#### Why `neo4j:2026.11.0`
+
+- Exact three-part calendar-versioned tag (not floating `2026` or `2026.11`).
+- Latest 2026.x release at the time of the upgrade: fixes CVE-2026-119078, CVE-2026-89407, CVE-2026-89425, CVE-2026-91776, and CVE-2026-91777, plus transaction-log rotation disk overhead, index deletion, and uniqueness-constraint race fixes.
+- Contributes the `block` store format to Community Edition (default for *new* databases in 2026.11+). Existing `aligned` databases from Neo4j 5 continue to work unchanged; no store-format rewrite is required.
+
+#### Upgrade path and compatibility (verified against official Neo4j docs)
+
+- **LTS checkpoints are mandatory:** Neo4j requires passing through each LTS checkpoint. Versions older than **5.26 LTS** (`neo4j:5` pulled before 5.26) must upgrade to **5.26 LTS** (`neo4j:5.26.35`) first, then to 2026.x. `scripts/neo4j-upgrade.sh` performs this hop automatically when needed. Direct `5.26 LTS → 2026.11.0` is supported (standalone servers require downtime).
+- **Store format:** There are no store-format changes between 4.4 and 2025–2026. Minor store-format updates run automatically on startup; older 5.x formats (e.g. `aligned-1.0`, `standard`) are migrated with `neo4j-admin database migrate` during the 5.26 LTS step. `standard` and `high_limit` were deprecated in 5.23 and will stop starting **after** the 2026 LTS release. Optional `--to-block` migrates to `block` on 2026.11+ (changes internal element IDs; one-way without backup restore).
+- **Cypher:** Neo4j 2026.02+ sets `db.query.default_language=CYPHER_25` in `neo4j.conf`. EchoState's Cypher (`internal/db/neo4j*.go`) uses no syntax removed in Cypher 25 and is covered by live Go integration tests (`internal/db/neo4j_live_test.go`). Set `NEO4J_DEFAULT_LANGUAGE=CYPHER_5` in `.env` if custom external queries still require Cypher 5 semantics.
+- **Go driver / Bolt:** `github.com/neo4j/neo4j-go-driver/v5` **v5.28.4** is officially supported for Neo4j 4.4.x, 5.x, 2025.x, and 2026.x. `bolt://neo4j:7687` and basic auth (`NEO4J_AUTH`) are unchanged.
+- **Config / env vars:** Removed or renamed 2025.01 settings are mostly Enterprise clustering/discovery v1 options (`server.discovery.*`, `dbms.cluster.discovery.*`, `server.groups`, `server.max_databases` → `dbms.max_databases`, etc.). The script scans the existing container's `NEO4J_*` environment and refuses to proceed if removed settings are present. Native auth is unchanged; the minimum password length stays 8 in 2026.11.0 (16 only takes effect after the 2026 LTS release, and existing users are unaffected).
+- **Docker image:** Base image changed from `debian:bullseye-slim` to `debian:trixie-slim` (2026.01+) with bundled **OpenJDK 25** (Java 17 was dropped in 2025.01). Volumes (`/data`, `/logs`), the `neo4j` runtime user (`7474`), `tini` entrypoint, and `/usr/bin/wget` are unchanged, so the existing `wget --spider` healthcheck still works (`curl` is not installed).
+- **APOC / plugins / Browser:** EchoState uses no APOC or custom plugins. APOC Core 2026.11.0 is bundled in `/var/lib/neo4j/labs`. The legacy Neo4j Browser was removed in 2026.11.0; the current Browser remains available on port `7474`.
+
+#### Running the upgrade
+
+```bash
+# 1. Make sure NEO4J_USER and NEO4J_PASSWORD are set in the environment or .env
+#    (the script never prints passwords or tokens).
+
+# 2. Preview the detected versions and planned steps (no changes made):
+./scripts/neo4j-upgrade.sh --dry-run
+
+# 3. Run the backup + migration + verification:
+./scripts/neo4j-upgrade.sh
+
+# Optional: also rewrite the database to the block store format (2026.11+):
+# ./scripts/neo4j-upgrade.sh --to-block
+```
+
+What the script does:
+
+1. Detects the running/configured Neo4j image and version. If the container is already on `neo4j:2026.11.0`, it exits as a no-op (safe to re-run).
+2. Pulls `neo4j:2026.11.0` (and `neo4j:5.26.35` if an LTS hop is required) and checks free disk space (at least 2× `/data`).
+3. Records pre-upgrade node, relationship, constraint, and index counts.
+4. Stops Neo4j gracefully, then creates `backups/neo4j/<UTC-timestamp>-<old-version>/` (`0700`) containing:
+   - `neo4j-<old-version>.dump` — offline `neo4j-admin database dump neo4j`
+   - `neo4j-data-<old-version>.tar.gz` — full `/data` volume tarball (includes `system` DB, users/auth, and transaction logs)
+   - `metadata.env` and `ROLLBACK.txt`
+   If either backup is missing, empty, or corrupt, the script **refuses to continue**.
+5. Runs the 5.26 LTS hop if needed, optionally migrates to `block`, pins `neo4j:2026.11.0` in `docker-compose.yml` (backing up the old file as `docker-compose.yml.bak`), starts the new container, waits for the healthcheck and Bolt auth, and verifies counts match.
+
+See every flag with `./scripts/neo4j-upgrade.sh --help`. For non-Compose setups, pass `--no-compose-edit --container <name> --volume <volume>`.
+
+#### Rollback (reversibility)
+
+**Neo4j does not support in-place downgrades.** Starting 2026.11.0 (or running `--to-block`) modifies on-disk metadata so older binaries cannot open the upgraded store; restoring a pre-upgrade backup is the only supported rollback.
+
+```bash
+# Full volume restore (recommended: restores graph, system DB, users, and config):
+./scripts/neo4j-upgrade.sh --rollback backups/neo4j/<timestamp>-<old-version>
+
+# Dump-only restore into the previous image (also updates docker-compose.yml):
+./scripts/neo4j-upgrade.sh --rollback-dump backups/neo4j/<timestamp>-<old-version> \
+  --from-image neo4j:5.26.35
+```
+
+Dump-only rollback deletes the upgraded `neo4j` and `system` store/transaction-log directories before running `neo4j-admin database load` (newer transaction-log versions cannot be read by older binaries), while preserving `/data/dbms/auth.ini` so existing credentials continue to work. Prefer the full volume restore if you need the exact pre-upgrade `system` database.
+
+**Fallback without a backup:** if you do not need to preserve custom graph-only edits, you can start with an empty `neo4j_data` volume on `neo4j:2026.11.0` and rebuild the graph from PostgreSQL snapshots via **Admin → Data → Import** with `rebuild_graph` ("Rebuild Neo4j graph after import"). Export a bundle first (**Admin → Data → Export**) if Postgres itself is also being restored.
+
+#### Repeatable container test
+
+```bash
+./scripts/test-neo4j-upgrade.sh
+```
+
+Uses only uniquely named throwaway containers, volumes, and random localhost ports (cleans up on exit). It verifies `neo4j:5 → 2026.11.0`, `5.23.0 → 5.26.35 → 2026.11.0`, `--to-block`, backup/restore (both modes), idempotence, password non-disclosure, healthchecks, and the Go Neo4j integration tests.
 
 ---
 
