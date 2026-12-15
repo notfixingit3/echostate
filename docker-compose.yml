@@ -34,7 +34,7 @@ services:
       retries: 5
 
   neo4j:
-    image: neo4j:5
+    image: ${NEO4J_IMAGE:-neo4j:2026.11.0}
     container_name: echostate-neo4j
     restart: unless-stopped
     environment:
@@ -44,11 +44,16 @@ services:
       - "7474:7474"
     volumes:
       - neo4j_data:/data
+    # cypher-shell ships in the image and proves Bolt + auth readiness (what the
+    # API's service_healthy dependency needs); 2026.11 rejects the old
+    # NEO4J_db__query__default__language env var under strict config validation,
+    # and CYPHER_25 is already the default query language.
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:7474/"]
+      test: ["CMD-SHELL", "cypher-shell -a bolt://localhost:7687 -u \"$${NEO4J_AUTH%%/*}\" -p \"$${NEO4J_AUTH#*/}\" --format plain 'RETURN 1;' >/dev/null 2>&1 || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 60s
 
   api:
     image: ${ECHOSTATE_API_IMAGE:-ghcr.io/notfixingit3/echostate:beta}

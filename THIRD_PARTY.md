@@ -78,7 +78,7 @@ cd frontend && npx license-checker --production --summary
 | Image | License / terms | Role |
 |-------|-----------------|------|
 | [postgres:16-alpine](https://hub.docker.com/_/postgres) | [PostgreSQL License](https://www.postgresql.org/about/licence/) | Primary database |
-| [neo4j:5](https://neo4j.com/licensing/) | GPL v3 (community) / commercial for some deployments | Graph database |
+| [neo4j:2026.11.0](https://neo4j.com/licensing/) | GPL v3 (community) / commercial for some deployments | Graph database |
 | [browserless/chrome](https://www.browserless.io/) | Service-specific; image is third-party | Headless Chrome for screenshots & rendered HTML |
 | GHCR `echostate` / `echostate-frontend` | MIT (this repo) | Application images |
 

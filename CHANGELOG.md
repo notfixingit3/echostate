@@ -15,13 +15,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Worker trace propagation** via `traceparent` columns on `scan_jobs` and `reports` — workers reconstruct span context when picking up queued jobs.
 - **Health and readiness endpoints** — `GET /health` (liveness, no dependency checks) and `GET /ready` (readiness, requires Postgres, optional Neo4j/browserless).
 - **Docker Compose observability overlay** (`docker-compose.observability.yml`) — adds Prometheus (port 9091) and Jaeger all-in-one (UI on 16686, OTLP gRPC on 4317) for local development.
+- **Neo4j live integration test** (`internal/db/neo4j_live_test.go`, skips when Neo4j is unreachable unless `ECHOSTATE_REQUIRE_NEO4J=1`) and **container upgrade test** (`scripts/test-neo4j-upgrade.sh`).
 
 ### Changed
 
+- **Neo4j pinned to `neo4j:2026.11.0`** (was floating `neo4j:5`), with configurable `NEO4J_IMAGE`. Supersedes Dependabot #14. The Compose healthcheck runs `cypher-shell` over Bolt (fresh and upgraded volumes), and the previously documented `NEO4J_DEFAULT_LANGUAGE` toggle was dropped: Neo4j 2026.11 rejects `db.query.default_language` via `NEO4J_*` env vars under strict config validation, and Cypher 25 is already the default.
 - Updated WebAuthn to 0.18.2, OpenTelemetry Trace to 1.48.0 and OTLP protobuf definitions to 1.11.1, with the transitive Go module updates they require (OpenTelemetry otel 1.48 and sdk 1.46, gRPC 1.84, x/crypto, x/net and others) and a refreshed go.sum.
 - Updated React and React DOM to 19.3.1, their TypeScript definitions to 19.3.0 and Recharts to 3.11.3.
 - Switched the backend runtime to Alpine 3.25 and frontend builds to Node.js 25. CI reads the Go version from `go.mod` and the Docker builder uses Go 1.26.1.
 - Updated GitHub Actions for checkout, Go setup, Node.js setup and Docker build/push to v7, and Buildx setup to v4.
+
+### Upgrade notes
+
+- **Existing Neo4j data (`neo4j_data` volume):** Neo4j does not support in-place downgrades. Before recreating the Neo4j container on `neo4j:2026.11.0`, run `./scripts/neo4j-upgrade.sh --dry-run` and then `./scripts/neo4j-upgrade.sh`. The script automatically passes pre-5.26 data through `neo4j:5.26.35` (LTS checkpoint), takes a verified offline `neo4j-admin database dump` plus a full `/data` volume tarball into `backups/neo4j/`, migrates, and verifies counts and health. Roll back with `./scripts/neo4j-upgrade.sh --rollback <backup-dir>`. As a fallback, the graph can be rebuilt from Postgres via `rebuild_graph` on import. See [DEPLOY.md](DEPLOY.md#neo4j-5-to-2026x-upgrade).
 
 ## [0.0.2-dev.0] - 2026-06-19
 

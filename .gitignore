@@ -21,6 +21,7 @@ coverage.out
 *~
 .DS_Store
 postgres_data/
+/backups/
 .omo/
 frontend/e2e/.auth/
 frontend/playwright-report/
