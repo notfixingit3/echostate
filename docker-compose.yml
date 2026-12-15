@@ -34,11 +34,12 @@ services:
       retries: 5
 
   neo4j:
-    image: neo4j:5
+    image: ${NEO4J_IMAGE:-neo4j:2026.11.0}
     container_name: echostate-neo4j
     restart: unless-stopped
     environment:
       NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-echostate123}
+      NEO4J_db__query__default__language: ${NEO4J_DEFAULT_LANGUAGE:-CYPHER_25}
     ports:
       - "${NEO4J_PORT:-7687}:7687"
       - "7474:7474"
