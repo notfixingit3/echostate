@@ -67,10 +67,11 @@ services:
     volumes:
       - neo4j_data:/data
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:7474/"]
-      interval: 2s
+      test: ["CMD-SHELL", "cypher-shell -a bolt://localhost:7687 -u \\"\$\${NEO4J_AUTH%%/*}\\" -p \\"\$\${NEO4J_AUTH#*/}\\" --format plain 'RETURN 1;' >/dev/null 2>&1 || exit 1"]
+      interval: 5s
       timeout: 5s
-      retries: 60
+      retries: 30
+      start_period: 60s
 volumes:
   neo4j_data:
     external: true
@@ -284,7 +285,6 @@ seed_graph
 PRE_DIR="$WORK_DIR/state-pre"
 POST_DIR="$WORK_DIR/state-post"
 echo "Pre-upgrade:  $(snapshot_state "$PRE_DIR")"
-OLD_CONTAINER_ID="$(docker inspect -f '{{.Id}}' "$CONTAINER")"
 OLD_VERSION="$(scalar "CALL dbms.components() YIELD name, versions WHERE name STARTS WITH 'Neo4j' RETURN versions[0];")"
 echo "Old server version: $OLD_VERSION"
 

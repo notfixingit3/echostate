@@ -23,7 +23,6 @@ umask 077
 DEFAULT_TARGET_IMAGE="neo4j:2026.11.0"
 DEFAULT_LTS_IMAGE="neo4j:5.26.35"
 DEFAULT_COMPOSE_SERVICE="neo4j"
-DEFAULT_HTTP_PORT="7474"
 
 TARGET_IMAGE="$DEFAULT_TARGET_IMAGE"
 LTS_IMAGE="$DEFAULT_LTS_IMAGE"
@@ -34,7 +33,6 @@ COMPOSE_PROJECT="${COMPOSE_PROJECT_NAME:-}"
 COMPOSE_SERVICE="$DEFAULT_COMPOSE_SERVICE"
 ENV_FILE=""
 BACKUP_DIR=""
-HTTP_PORT="$DEFAULT_HTTP_PORT"
 TO_BLOCK=false
 SKIP_VOLUME_BACKUP=false
 NO_COMPOSE_EDIT=false
@@ -71,7 +69,6 @@ Options:
   --service NAME           Compose service name (default: neo4j)
   --env-file PATH          Env file with NEO4J_USER / NEO4J_PASSWORD (default: .env if present)
   --backup-dir DIR         Backup root directory (default: ./backups/neo4j)
-  --http-port PORT         Host HTTP port used for an extra readiness check (default: 7474)
   --to-block               Also migrate the neo4j database to `block` store format (2026.11+)
   --skip-volume-backup     Skip the full /data tarball (not recommended)
   --no-compose-edit        Do not edit or use Compose; recreate the container directly
@@ -118,7 +115,6 @@ while [[ $# -gt 0 ]]; do
     --service)            COMPOSE_SERVICE="${2:?missing value for --service}"; shift 2 ;;
     --env-file)           ENV_FILE="${2:?missing value for --env-file}"; shift 2 ;;
     --backup-dir)         BACKUP_DIR="${2:?missing value for --backup-dir}"; shift 2 ;;
-    --http-port)          HTTP_PORT="${2:?missing value for --http-port}"; shift 2 ;;
     --to-block)           TO_BLOCK=true; shift ;;
     --skip-volume-backup) SKIP_VOLUME_BACKUP=true; shift ;;
     --no-compose-edit)    NO_COMPOSE_EDIT=true; shift ;;
@@ -422,6 +418,11 @@ check_removed_settings() {
       NEO4J_server_groups|NEO4J_server_max__databases|NEO4J_db_tx__state__memory__allocation|\
       NEO4J_server_memory__off__heap__block__cache__size)
         warn "Removed/renamed Neo4j 2025+ setting detected: $key"
+        bad=1
+        ;;
+      NEO4J_db__query__default__language)
+        warn "Removed in Neo4j 2026.11 (strict config validation rejects it): $key"
+        warn "CYPHER_25 is the default query language; remove the env var from the compose service and retry."
         bad=1
         ;;
     esac
