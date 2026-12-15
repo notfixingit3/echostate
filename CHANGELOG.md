@@ -19,7 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Neo4j pinned to `neo4j:2026.11.0`** (was floating `neo4j:5`), with configurable `NEO4J_IMAGE` and `NEO4J_DEFAULT_LANGUAGE` (`CYPHER_25` default; `CYPHER_5` supported). Supersedes Dependabot #14.
+- **Neo4j pinned to `neo4j:2026.11.0`** (was floating `neo4j:5`), with configurable `NEO4J_IMAGE`. Supersedes Dependabot #14. The Compose healthcheck runs `cypher-shell` over Bolt (fresh and upgraded volumes), and the previously documented `NEO4J_DEFAULT_LANGUAGE` toggle was dropped: Neo4j 2026.11 rejects `db.query.default_language` via `NEO4J_*` env vars under strict config validation, and Cypher 25 is already the default.
 - Updated WebAuthn to 0.18.2, OpenTelemetry Trace to 1.48.0 and OTLP protobuf definitions to 1.11.1, with the transitive Go module updates they require (OpenTelemetry otel 1.48 and sdk 1.46, gRPC 1.84, x/crypto, x/net and others) and a refreshed go.sum.
 - Updated React and React DOM to 19.3.1, their TypeScript definitions to 19.3.0 and Recharts to 3.11.3.
 - Switched the backend runtime to Alpine 3.25 and frontend builds to Node.js 25. CI reads the Go version from `go.mod` and the Docker builder uses Go 1.26.1.

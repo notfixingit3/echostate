@@ -179,7 +179,7 @@ Defined in `internal/db/db.go` → `Migrate()`.
 
 ## Neo4j graph (`internal/db`)
 
-Server: `neo4j:2026.11.0` (Community, `aligned` or optional `block` store format; Go driver `neo4j-go-driver/v5` v5.28.4; default language `CYPHER_25`, configurable via `NEO4J_DEFAULT_LANGUAGE`). Existing 5.x volumes are migrated with backup first by `scripts/neo4j-upgrade.sh` (`5.x → 5.26 LTS → 2026.11.0`); see [DEPLOY.md](DEPLOY.md#neo4j-5-to-2026x-upgrade).
+Server: `neo4j:2026.11.0` (Community, `aligned` or optional `block` store format; Go driver `neo4j-go-driver/v5` v5.28.4; Cypher 25 is the default query language and is no longer configurable via `NEO4J_*` env vars). Existing 5.x volumes are migrated with backup first by `scripts/neo4j-upgrade.sh` (`5.x → 5.26 LTS → 2026.11.0`); see [DEPLOY.md](DEPLOY.md#neo4j-5-to-2026x-upgrade).
 
 Synced on each snapshot via `Neo4jClient.SyncSnapshot()` (async).
 
