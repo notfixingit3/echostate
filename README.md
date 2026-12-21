@@ -247,7 +247,7 @@ Rescanning a target uses the same endpoint — there is no separate rescan API.
 
 ### Requirements
 
-- Go 1.26.1+ (CI reads the version from `go.mod`)
+- Go 1.26.12+ (CI reads the version from `go.mod`)
 - Node.js 24+ (frontend). CI and the frontend Docker build use Node.js 25.
 - PostgreSQL 16+
 - browserless/chrome or another CDP WebSocket endpoint
@@ -289,6 +289,10 @@ E2E_COMPOSE_PROJECT=echostate-e2e E2E_FRESH_STACK=1 npm run test:e2e
 ```
 
 See [DEPLOY.md](DEPLOY.md) for production deployment, backup, and the pre-release checklist.
+
+### CVE scanning
+
+A GitHub Actions workflow (`.github/workflows/security.yml`) runs Trivy (filesystem and backend/frontend images) and `govulncheck` on PRs and pushes to `dev`, and weekly on Mondays.
 
 ## Architecture
 

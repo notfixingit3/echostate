@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- Resolved HIGH/CRITICAL findings from the new CVE scan: Go toolchain 1.26.1 → 1.26.12 (`go.mod`, Docker builder `golang:1.26.12-alpine`), `gobwas/ws` 1.4.0 → 1.5.0, OpenTelemetry OTLP trace exporters 1.44.0 → 1.45.0, `apk upgrade` in all Alpine runtime stages (backend and nginx), and frontend dependency updates (Next.js 16.2.6 → 16.5.3 plus refreshed transitive packages in `package-lock.json`).
+
 ### Added
 
+- **CVE scanning workflow** (`.github/workflows/security.yml`) — pinned Trivy (filesystem and backend/frontend images) and `govulncheck` on PRs and pushes to `dev`, plus weekly on Mondays.
 - **Structured JSON logging** with Go's standard `log/slog` — configurable log level and format (`text`/`json`), runtime log-level changes via Admin → System.
 - **Request IDs** via `gin-contrib/requestid` — every HTTP request gets a unique request ID attached to the response header and context logger.
 - **Prometheus metrics** on a separate internal port (default `9090`, configurable via `ECHOSTATE_METRICS_PORT`) — HTTP request counts and latency histograms, worker job outcomes (scan, report, enrichment, pWhois), queue depth, and wait-time histograms.
@@ -22,7 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Neo4j pinned to `neo4j:2026.11.0`** (was floating `neo4j:5`), with configurable `NEO4J_IMAGE`. Supersedes Dependabot #14. The Compose healthcheck runs `cypher-shell` over Bolt (fresh and upgraded volumes), and the previously documented `NEO4J_DEFAULT_LANGUAGE` toggle was dropped: Neo4j 2026.11 rejects `db.query.default_language` via `NEO4J_*` env vars under strict config validation, and Cypher 25 is already the default.
 - Updated WebAuthn to 0.18.2, OpenTelemetry Trace to 1.48.0 and OTLP protobuf definitions to 1.11.1, with the transitive Go module updates they require (OpenTelemetry otel 1.48 and sdk 1.46, gRPC 1.84, x/crypto, x/net and others) and a refreshed go.sum.
 - Updated React and React DOM to 19.3.1, their TypeScript definitions to 19.3.0 and Recharts to 3.11.3.
-- Switched the backend runtime to Alpine 3.25 and frontend builds to Node.js 25. CI reads the Go version from `go.mod` and the Docker builder uses Go 1.26.1.
+- Switched the backend runtime to Alpine 3.25 and frontend builds to Node.js 25. CI reads the Go version from `go.mod` and the Docker builder uses Go 1.26.1 (since bumped to 1.26.12, see Security).
 - Updated GitHub Actions for checkout, Go setup, Node.js setup and Docker build/push to v7, and Buildx setup to v4.
 
 ### Upgrade notes
