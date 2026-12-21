@@ -290,6 +290,10 @@ E2E_COMPOSE_PROJECT=echostate-e2e E2E_FRESH_STACK=1 npm run test:e2e
 
 See [DEPLOY.md](DEPLOY.md) for production deployment, backup, and the pre-release checklist.
 
+### CVE scanning
+
+A GitHub Actions workflow (`.github/workflows/security.yml`) runs Trivy (filesystem and backend/frontend images) and `govulncheck` on PRs and pushes to `dev`, and weekly on Mondays.
+
 ## Architecture
 
 See **[appmap.md](appmap.md)** for a full application map: workers, gatherers, `raw_data` keys, Postgres/Neo4j schema, API routes, and frontend pages.

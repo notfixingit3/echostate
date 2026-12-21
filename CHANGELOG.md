@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **CVE scanning workflow** (`.github/workflows/security.yml`) — pinned Trivy (filesystem and backend/frontend images) and `govulncheck` on PRs and pushes to `dev`, plus weekly on Mondays.
 - **Structured JSON logging** with Go's standard `log/slog` — configurable log level and format (`text`/`json`), runtime log-level changes via Admin → System.
 - **Request IDs** via `gin-contrib/requestid` — every HTTP request gets a unique request ID attached to the response header and context logger.
 - **Prometheus metrics** on a separate internal port (default `9090`, configurable via `ECHOSTATE_METRICS_PORT`) — HTTP request counts and latency histograms, worker job outcomes (scan, report, enrichment, pWhois), queue depth, and wait-time histograms.
