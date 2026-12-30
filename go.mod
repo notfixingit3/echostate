@@ -5,7 +5,7 @@ go 1.26.12
 require (
 	github.com/chromedp/cdproto v0.0.0-20260321001828-e3e3800016bc
 	github.com/chromedp/chromedp v0.15.1
-	github.com/exaring/otelpgx v0.11.1
+	github.com/exaring/otelpgx v0.14.0
 	github.com/georgestarcher/pwhois v1.0.0
 	github.com/gin-contrib/cors v1.7.7
 	github.com/gin-contrib/requestid v1.0.6
