@@ -250,15 +250,15 @@ func TestConnect_TracerEmitsSpanForQuery(t *testing.T) {
 	spans := exporter.GetSpans()
 	require.NotEmpty(t, spans, "expected at least one span from SELECT 1")
 
-	// The span name should contain "SELECT" or the query operation.
+	// otelpgx v0.12+ names query spans after the SQL operation by default.
 	found := false
 	for _, s := range spans {
-		if s.Name == "query SELECT 1" || s.Name == "SELECT 1" {
+		if s.Name == "SELECT" {
 			found = true
 			break
 		}
 	}
-	assert.True(t, found, "expected a span named 'query SELECT 1' or 'SELECT 1', got: %v", spanNames(spans))
+	assert.True(t, found, "expected a span named 'SELECT', got: %v", spanNames(spans))
 }
 
 func spanNames(stubs tracetest.SpanStubs) []string {
